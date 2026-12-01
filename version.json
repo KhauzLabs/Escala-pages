@@ -1,8 +1,9 @@
 {
-  "version": "1.5.64",
+  "version": "1.5.65",
   "date": "2026-12-01",
   "changes": [
-    "Novo botão «Partilhar serviço» nos detalhes do dia, com resumo dos horários e locais para WhatsApp e outras aplicações.",
-    "Partilha pelo menu nativo do Android, com alternativa de abertura do WhatsApp quando necessário. Os dados guardados não são enviados automaticamente."
+    "Partilha por link: o colega abre uma janela de pré-visualização do serviço na própria Escala, sem guardar automaticamente.",
+    "Opção de guardar no calendário com confirmação em datas ocupadas; capturas e notas privadas não são incluídas.",
+    "O link contém os dados essenciais no fragmento do endereço, sem servidor próprio."
   ]
 }
