@@ -1,9 +1,8 @@
 {
-  "version": "1.5.65",
+  "version": "1.5.66",
   "date": "2026-12-01",
   "changes": [
-    "Partilha por link: o colega abre uma janela de pré-visualização do serviço na própria Escala, sem guardar automaticamente.",
-    "Opção de guardar no calendário com confirmação em datas ocupadas; capturas e notas privadas não são incluídas.",
-    "O link contém os dados essenciais no fragmento do endereço, sem servidor próprio."
+    "A janela de serviço partilhado é apenas de consulta, com um único botão «Fechar».",
+    "Removida a opção de guardar serviços recebidos no calendário. O link pode ser aberto novamente sempre que necessário."
   ]
 }
