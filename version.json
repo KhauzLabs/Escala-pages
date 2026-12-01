@@ -1,8 +1,7 @@
 {
-  "version": "1.5.66",
+  "version": "1.5.67",
   "date": "2026-12-01",
   "changes": [
-    "A janela de serviço partilhado é apenas de consulta, com um único botão «Fechar».",
-    "Removida a opção de guardar serviços recebidos no calendário. O link pode ser aberto novamente sempre que necessário."
+    "Título da janela de consulta alterado de «Serviço recebido» para «Serviço partilhado»."
   ]
 }
