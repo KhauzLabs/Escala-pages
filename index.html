@@ -522,7 +522,7 @@ html[data-theme="dark"] .date-cell .cell-service{color:#f3c875}
 .date-cell.service.worked-off .cell-service{color:#88450c}
 html[data-theme="dark"] .date-cell.service.worked-off .cell-service{color:#ffd7a2}
 @media(max-width:360px){.date-cell.service{min-height:73px}.date-cell .cell-service{font-size:8px;line-height:10px}}
-/* v1.5.64 — revisão da leitura, cópias e desfazer */
+/* v1.5.65 — revisão da leitura, cópias e desfazer */
 .service-review{width:calc(100% - 28px);max-width:470px;max-height:88dvh;overflow:auto;padding:22px;border:1px solid var(--stroke);border-radius:20px;background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
 .service-review::backdrop{background:#02060ba6}
 .service-review h2{margin-bottom:9px}.service-review dl{display:grid;grid-template-columns:minmax(90px,1fr) 2fr;gap:10px;margin:18px 0}.service-review dt{color:var(--muted);font-size:12px}.service-review dd{margin:0;font-size:13px;font-weight:650;overflow-wrap:anywhere;white-space:pre-wrap}.service-review .review-missing{color:var(--red)}
@@ -580,6 +580,11 @@ html[data-theme="dark"] .date-cell.service.worked-off .cell-service{color:#ffd7a
 #daySheet .day-sheet-dragging{animation:none}
 .share-service-row{display:flex;flex-wrap:wrap;gap:10px}
 .share-service-row .btn{min-width:145px;justify-content:center}
+.received-service-dialog{max-width:460px}
+.received-service-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px 12px;margin:15px 0;max-height:45dvh;overflow:auto}
+.received-service-fields dt{font-size:12px;color:var(--muted);font-weight:700}
+.received-service-fields dd{font-size:13px;font-weight:700;color:var(--text);margin:0;overflow-wrap:anywhere}
+.received-service-dialog button:disabled{opacity:.5;cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -669,7 +674,7 @@ html[data-theme="dark"] .date-cell.service.worked-off .cell-service{color:#ffd7a
 </section>
 <section class="view" id="view-settings" aria-label="Cópias de segurança"><p class="eyebrow">DADOS E PRIVACIDADE</p><h2 class="section-title">Os teus registos</h2><p class="section-description">Os serviços, folgas, férias e imagens associadas permanecem neste dispositivo. Podes escolher se as capturas utilizadas no OCR são anexadas automaticamente ao serviço.</p><div class="setting-card surface"><h3>Instalar no telemóvel</h3><p>Adiciona a Escala ao ecrã principal para um acesso mais rápido.</p><button type="button" class="btn btn-primary btn-full" id="installApp">Instalar aplicação</button><p class="caption" id="installHint" style="margin-top:9px">Se necessário, escolhe Adicionar ao ecrã principal no menu do navegador.</p></div><div class="setting-card surface"><h3>Aparência</h3><p>Escolhe o modo claro ou escuro. A preferência fica guardada neste dispositivo.</p><button type="button" class="btn btn-quiet btn-full" id="themeButton" aria-pressed="false"><span class="theme-button-label"><span class="theme-button-symbol" id="themeSymbol" aria-hidden="true">☾</span><span id="themeButtonLabel">Ativar modo escuro</span></span><span aria-hidden="true">⇄</span></button></div><div class="setting-card surface"><h3>Informação sobre a Escala</h3><p>Aplicação independente para registo pessoal. Consulta novamente o aviso sobre a confirmação do escalamento oficial.</p><button class="btn btn-quiet btn-full" id="reopenLegalNotice" type="button">Ler aviso de utilização</button></div>
 <div class="setting-card surface" aria-labelledby="supportTitle"><h3 id="supportTitle">Ajuda e sugestões</h3><p>Tens alguma dúvida ou sugestão para melhorar a Escala? Envia-nos uma mensagem.</p><a class="btn btn-quiet btn-full support-email-link" href="mailto:khauzlabs@gmail.com?subject=Escala%20%E2%80%94%20Ajuda%20e%20sugest%C3%B5es" aria-label="Enviar email para ajuda e sugestões"><svg aria-hidden="true"><use href="#i-upload"/></svg> Enviar email</a></div><div class="version-notice" id="versionNotice">Antes de mudares de telemóvel, guarda uma cópia de segurança.</div><div class="setting-card surface"><h3>Estado do armazenamento</h3><p class="storage-message" id="storageStatus">A verificar…</p><button class="btn btn-quiet btn-full" type="button" id="undoSettings" disabled>Desfazer última alteração</button><p class="caption">Até dez alterações nesta sessão. Ao fechar ou recarregar a app, este histórico termina. Mantêm-se os limites de edição dos serviços passados.</p><button class="btn btn-quiet btn-full" type="button" id="recoverPrevious">Recuperar revisão anterior</button><button class="btn btn-quiet btn-full" type="button" id="recoverMirror" disabled>Consultar segunda cópia local</button><p class="caption" style="margin-top:10px">Para maior segurança, exporta regularmente uma cópia dos teus dados.</p></div><div class="setting-card surface"><h3>Procurar serviços antigos</h3><p>Procura serviços antigos que ainda possam estar disponíveis. Os teus registos atuais não são alterados.</p><button type="button" class="btn btn-quiet btn-full" id="scanOldRecords">Procurar registos antigos</button><p id="oldRecordsStatus" class="caption" role="status" style="margin-top:10px"></p><div id="oldRecordsFound" class="hidden" style="margin-top:10px"><button type="button" class="btn btn-primary btn-full" id="mergeOldRecords">Recuperar apenas datas em falta</button></div></div><div class="setting-card surface"><h3>Cópia de segurança</h3><p>Guarda uma cópia dos teus serviços, folgas e férias. As chapas horárias têm exportação própria nesta página.</p><button class="btn btn-primary btn-full" id="exportBackup"><svg><use href="#i-download"/></svg> Exportar cópia de segurança</button><p id="lastBackup" class="caption" style="margin-top:11px"></p><p id="backupFreshness" class="caption" role="status" style="margin-top:8px"></p><p class="caption" style="margin-top:8px">Os registos estão neste navegador. Guarda o ficheiro descarregado num local seguro, de preferência fora do telemóvel.</p></div><div class="setting-card surface"><h3>Validar ou restaurar um ficheiro</h3><p>Verifica ou recupera uma cópia de segurança. Antes de substituir registos existentes, será pedida confirmação.</p><button type="button" class="btn btn-quiet btn-full" id="verifyBackup"><svg><use href="#i-check"/></svg> Testar ficheiro de backup</button><input id="verifyFile" type="file" accept="application/json,.json" />
-<button type="button" class="btn btn-quiet btn-full" id="importBackup"><svg><use href="#i-upload"/></svg> Restaurar cópia de segurança</button><input id="backupFile" type="file" accept="application/json,.json" /><p class="backup-verify-status" id="verifyStatus" role="status">Nenhum ficheiro verificado.</p></div><div class="setting-card surface"><h3>Fotografias das chapas horárias</h3><p>As fotografias são guardadas neste dispositivo e associadas à Altura. A cópia normal dos serviços não inclui fotografias.</p><button type="button" class="btn btn-quiet btn-full" id="exportChapas">Exportar fotografias das chapas</button><button type="button" class="btn btn-quiet btn-full" id="importChapas">Restaurar fotografias das chapas</button><input type="file" id="importChapasFile" accept="application/json,.json" hidden /><p class="caption" id="chapaBackupStatus" role="status">Guarda este ficheiro separadamente quando mudares de telemóvel ou limpares os dados do navegador.</p></div><div class="setting-card surface"><h3>Capturas automáticas dos serviços</h3><label class="source-auto-setting"><span><strong>Guardar automaticamente as capturas</strong><small>Ao guardar um serviço lido através de uma captura, anexar essa imagem aos detalhes do dia.</small></span><input type="checkbox" id="sourceAutoSaveToggle" aria-label="Guardar automaticamente as capturas dos serviços" /></label><p class="caption" style="margin-top:10px">Quando desativado, a leitura OCR continua a funcionar. Podes anexar capturas manualmente e as já guardadas não são removidas.</p></div><div class="setting-card surface"><h3>Capturas originais dos serviços</h3><p>As capturas guardadas por data não entram nas cópias de segurança dos serviços ou das chapas. Exporta-as separadamente.</p><button class="btn btn-quiet btn-full" type="button" id="exportSourceImages">Exportar capturas</button><button class="btn btn-quiet btn-full" type="button" id="importSourceImages">Restaurar capturas</button><input id="sourceBackupFile" type="file" accept=".json,application/json" hidden /></div><div class="security-info"><svg><use href="#i-lock"/></svg><strong>Privacidade.</strong> Os serviços ficam guardados neste dispositivo. Faz cópias de segurança regularmente.</div><footer class="app-footer-credit" style="margin:22px 2px 12px;text-align:center"><p style="font-size:13px;font-weight:750;color:var(--text);margin:0">Powered by KhauzLabs</p><p class="caption" style="margin-top:4px;font-size:11px">Versão 1.5.64</p></footer></section>
+<button type="button" class="btn btn-quiet btn-full" id="importBackup"><svg><use href="#i-upload"/></svg> Restaurar cópia de segurança</button><input id="backupFile" type="file" accept="application/json,.json" /><p class="backup-verify-status" id="verifyStatus" role="status">Nenhum ficheiro verificado.</p></div><div class="setting-card surface"><h3>Fotografias das chapas horárias</h3><p>As fotografias são guardadas neste dispositivo e associadas à Altura. A cópia normal dos serviços não inclui fotografias.</p><button type="button" class="btn btn-quiet btn-full" id="exportChapas">Exportar fotografias das chapas</button><button type="button" class="btn btn-quiet btn-full" id="importChapas">Restaurar fotografias das chapas</button><input type="file" id="importChapasFile" accept="application/json,.json" hidden /><p class="caption" id="chapaBackupStatus" role="status">Guarda este ficheiro separadamente quando mudares de telemóvel ou limpares os dados do navegador.</p></div><div class="setting-card surface"><h3>Capturas automáticas dos serviços</h3><label class="source-auto-setting"><span><strong>Guardar automaticamente as capturas</strong><small>Ao guardar um serviço lido através de uma captura, anexar essa imagem aos detalhes do dia.</small></span><input type="checkbox" id="sourceAutoSaveToggle" aria-label="Guardar automaticamente as capturas dos serviços" /></label><p class="caption" style="margin-top:10px">Quando desativado, a leitura OCR continua a funcionar. Podes anexar capturas manualmente e as já guardadas não são removidas.</p></div><div class="setting-card surface"><h3>Capturas originais dos serviços</h3><p>As capturas guardadas por data não entram nas cópias de segurança dos serviços ou das chapas. Exporta-as separadamente.</p><button class="btn btn-quiet btn-full" type="button" id="exportSourceImages">Exportar capturas</button><button class="btn btn-quiet btn-full" type="button" id="importSourceImages">Restaurar capturas</button><input id="sourceBackupFile" type="file" accept=".json,application/json" hidden /></div><div class="security-info"><svg><use href="#i-lock"/></svg><strong>Privacidade.</strong> Os serviços ficam guardados neste dispositivo. Faz cópias de segurança regularmente.</div><footer class="app-footer-credit" style="margin:22px 2px 12px;text-align:center"><p style="font-size:13px;font-weight:750;color:var(--text);margin:0">Powered by KhauzLabs</p><p class="caption" style="margin-top:4px;font-size:11px">Versão 1.5.65</p></footer></section>
 </main></div>
 <nav class="bottom-nav" aria-label="Navegação"><button class="nav-btn current" data-view="calendar"><svg><use href="#i-calendar"/></svg><span>Calendário</span></button><button class="nav-btn" data-view="history"><svg><use href="#i-search"/></svg><span>Histórico</span></button><button class="nav-btn" data-view="stats"><svg><use href="#i-chart"/></svg><span>Resumo</span></button><button class="nav-btn" data-view="vacations"><svg><use href="#i-sun"/></svg><span>Férias</span></button><button class="nav-btn" data-view="settings"><svg><use href="#i-settings"/></svg><span>Dados</span></button></nav>
 <button class="fab" id="fabAdd" aria-label="Adicionar serviço"><svg><use href="#i-plus"/></svg></button>
@@ -697,6 +702,13 @@ html[data-theme="dark"] .date-cell.service.worked-off .cell-service{color:#ffd7a
   <p class="group-off-confirm-note"><strong>Atenção:</strong> se apagares os dados do site ou da aplicação, incluindo o armazenamento local, podes perder a fotografia. Limpar apenas os ficheiros temporários em cache não elimina necessariamente as chapas.</p>
   <p class="group-off-confirm-note">Para as proteger, utiliza «Exportar fotografias das chapas» no separador Dados e guarda a cópia fora do telemóvel.</p>
   <div class="group-off-dialog-actions"><button type="button" class="btn btn-primary" id="chapaSavedClose">Compreendi</button></div>
+</dialog>
+<dialog id="receivedServiceDialog" class="group-off-dialog received-service-dialog" aria-labelledby="receivedServiceTitle">
+  <h2 id="receivedServiceTitle">Serviço recebido</h2>
+  <p class="caption">Consulta o serviço partilhado por um colega. Não será guardado sem a tua confirmação.</p>
+  <dl id="receivedServiceFields" class="received-service-fields"></dl>
+  <p id="receivedServiceWarning" class="group-off-confirm-note"></p>
+  <div class="group-off-dialog-actions"><button type="button" class="btn btn-quiet" id="receivedServiceClose">Fechar</button><button type="button" class="btn btn-primary" id="receivedServiceSave">Guardar no calendário</button></div>
 </dialog>
 <dialog id="serviceReview" class="service-review" aria-labelledby="serviceReviewTitle" aria-describedby="serviceReviewHelp">
 <h2 id="serviceReviewTitle">Confirmar serviço lido</h2><p id="serviceReviewHelp" class="caption">Compara estes dados com a captura. Ainda não foram guardados.</p><dl id="serviceReviewFields"></dl><p id="serviceReviewWarnings" class="caption"></p>
@@ -1724,23 +1736,87 @@ function serviceShareText(date,record){
   if(cardinal)for(const item of cardinal.info)lines.push(item);
   return lines.join('\n');
 }
+// O link inclui somente os dados essenciais. O fragmento #... não é enviado
+// ao alojamento GitHub Pages; quem obtiver o link consegue consultar os dados.
+const SHARED_FIELDS=['service','vehicle','start','end','from','to','type','observations'];
+let receivedService=null;
+function shareServiceUrl(date,record){
+  const payload={v:1,date,workedOff:record.workedOff===true};
+  for(const key of SHARED_FIELDS)payload[key]=safeStr(record[key],key==='from'||key==='to'?180:240);
+  const bytes=new TextEncoder().encode(JSON.stringify(payload));
+  if(bytes.length>2500)throw Error('Demasiados dados para partilhar');
+  const encoded=btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  const url=new URL('./',location.href);
+  url.hash='service='+encoded;
+  return url.href;
+}
 async function shareService(date,record){
   if(!record||record.kind!=='service')return;
-  const text=serviceShareText(date,record);
+  let url;
+  try{url=shareServiceUrl(date,record)}catch(e){notify('Não foi possível preparar o link: '+e.message,'error');return}
   if(typeof navigator.share==='function'){
     try{
-      await navigator.share({title:'Serviço '+(record.vehicle||record.service||'Escala'),text});
+      await navigator.share({title:'Serviço '+(record.vehicle||record.service||'Escala'),text:'Abrir serviço na Escala:',url});
       return;
-    }catch(error){
-      if(error?.name==='AbortError')return;
-      // Alguns browsers não implementam partilha de texto; seguir para o WhatsApp.
-    }
+    }catch(error){if(error?.name==='AbortError')return}
   }
-  // WhatsApp abre com a mensagem pré-preenchida; o utilizador escolhe o destinatário.
-  const link='https://wa.me/?text='+encodeURIComponent(text);
-  const win=window.open(link,'_blank','noopener,noreferrer');
-  if(!win){try{await navigator.clipboard.writeText(text);notify('Resumo copiado. Cola-o no WhatsApp.')}catch{notify('Não foi possível abrir a partilha.','error')}}
+  // Alternativa para navegadores sem Web Share: copiar link, sem partilhar registos locais.
+  try{
+    await navigator.clipboard.writeText(url);
+    notify('Link do serviço copiado. Cola-o no WhatsApp.');
+  }catch(e){notify('Não foi possível partilhar automaticamente neste navegador.','error')}
 }
+function readSharedService(){
+  const raw=location.hash;
+  if(!raw.startsWith('#service='))return;
+  // Retirar o fragmento do endereço antes de abrir o modal, sem modificar dados.
+  history.replaceState(null,'',location.pathname+location.search);
+  try{
+    const token=raw.slice(9);
+    if(!/^[A-Za-z0-9_-]{1,4500}$/.test(token))throw Error('Código de partilha inválido');
+    const base=token.replace(/-/g,'+').replace(/_/g,'/');
+    const binary=atob(base),bytes=Uint8Array.from(binary,ch=>ch.charCodeAt(0));
+    const data=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+    if(data?.v!==1||!validDate(data.date)||typeof data.workedOff!=='boolean')throw Error('Dados do serviço inválidos');
+    for(const field of SHARED_FIELDS){
+      if(typeof data[field]!=='string'||data[field].length>(field==='from'||field==='to'?180:240))throw Error('Campo do serviço inválido');
+    }
+    if(data.start&&!timeValid(data.start)||data.end&&!timeValid(data.end))throw Error('Horário inválido');
+    receivedService=data;renderReceivedService(data);
+  }catch(e){notify('Não foi possível abrir o serviço partilhado: '+e.message,'error')}
+}
+function renderReceivedService(data){
+  const fields=$('receivedServiceFields');fields.replaceChildren();
+  const values=[['Data',prettyDate(data.date)],['Altura',data.service],['Serviço',data.vehicle],['Entrada',data.start],['Local de entrada',data.from],['Saída',data.end],['Local de saída',data.to],['Afetação',data.type],['Observações',data.observations]];
+  if(data.workedOff)values.push(['Folga trabalhada','Sim']);
+  for(const [name,value] of values){
+    if(!value)continue;
+    const dt=document.createElement('dt'),dd=document.createElement('dd');
+    dt.textContent=name;dd.textContent=value;fields.append(dt,dd);
+  }
+  const cardinal=interpretServiceCardinal(data.vehicle);
+  if(cardinal)for(const info of cardinal.info){
+    const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent='Cardinal';dd.textContent=info;fields.append(dt,dd);
+  }
+  const past=isPastServiceDate(data.date);
+  $('receivedServiceSave').disabled=past;
+  $('receivedServiceWarning').textContent=past?'Este dia já passou. Podes consultar o serviço, mas a Escala não permite criar novos serviços em datas anteriores.':'Guardar é opcional. Se já existir um registo nessa data, será pedida confirmação antes de o substituir.';
+  const dlg=$('receivedServiceDialog');if(!dlg.open)dlg.showModal();
+}
+$('receivedServiceClose').onclick=()=>$('receivedServiceDialog').close();
+$('receivedServiceSave').onclick=()=>{
+  const data=receivedService;if(!data||isPastServiceDate(data.date))return;
+  const date=data.date,existing=records[date];
+  if(existing&&!confirm('Já existe um registo em '+prettyDate(date)+'. Pretendes substituí-lo pelo serviço recebido?'))return;
+  const incoming=normalizedRecord({kind:'service',workedOff:data.workedOff,...Object.fromEntries(SHARED_FIELDS.map(k=>[k,data[k]])),breakMinutes:null,overtimeMinutes:0,note:''});
+  incoming.note=makeNote(incoming,date);
+  if(persist({...records,[date]:incoming})){
+    $('receivedServiceDialog').close();receivedService=null;showDate(date);refreshAllViews();
+    notify('Serviço recebido guardado no calendário.');
+  }
+};
+window.addEventListener('hashchange',readSharedService);
+window.addEventListener('load',readSharedService);
 
 async function copyNote(value){
  try{
@@ -2337,7 +2413,7 @@ $('vacationFrom').value=dateKey(today);$('vacationTo').value=dateKey(today);init
 <script>
 (()=>{
   'use strict';
-  const APP_VERSION='1.5.64';
+  const APP_VERSION='1.5.65';
   const SEEN_KEY='escala:last-announced-version';
   const banner=document.getElementById('escalaUpdate');
   const title=document.getElementById('escalaUpdateTitle');
