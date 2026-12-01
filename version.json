@@ -1,8 +1,8 @@
 {
-  "version": "1.5.63",
-  "date": "2026-11-14",
+  "version": "1.5.64",
+  "date": "2026-12-01",
   "changes": [
-    "Agora é possível fechar os detalhes do dia deslizando o cabeçalho para baixo.",
-    "Removido o botão X do canto superior direito dos detalhes do dia."
+    "Novo botão «Partilhar serviço» nos detalhes do dia, com resumo dos horários e locais para WhatsApp e outras aplicações.",
+    "Partilha pelo menu nativo do Android, com alternativa de abertura do WhatsApp quando necessário. Os dados guardados não são enviados automaticamente."
   ]
 }
