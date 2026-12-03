@@ -1,8 +1,8 @@
 {
-  "version": "1.5.68",
+  "version": "1.5.69",
   "date": "2026-12-03",
   "changes": [
-    "Novo botão «Exportar tudo» no separador Dados: reúne os registos, as fotos das chapas e as capturas num único ZIP.",
-    "Mantidas as exportações e as opções de restauro individuais."
+    "Toca em qualquer parte do cartão do dia para abrir os detalhes.",
+    "O dia de hoje tem um círculo no número e o dia selecionado tem um contorno azul."
   ]
 }
