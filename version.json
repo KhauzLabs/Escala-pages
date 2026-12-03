@@ -1,7 +1,8 @@
 {
-  "version": "1.5.67",
-  "date": "2026-12-01",
+  "version": "1.5.68",
+  "date": "2026-12-03",
   "changes": [
-    "Título da janela de consulta alterado de «Serviço recebido» para «Serviço partilhado»."
+    "Novo botão «Exportar tudo» no separador Dados: reúne os registos, as fotos das chapas e as capturas num único ZIP.",
+    "Mantidas as exportações e as opções de restauro individuais."
   ]
 }
