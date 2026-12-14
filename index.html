@@ -696,7 +696,7 @@ html[data-theme="dark"] #dayQuick .quick-main .quick-more{color:#a8d5ff}
 <div class="field"><label for="fOvertime">Horas extra (HH:MM) — opcional</label><input id="fOvertime" type="text" inputmode="text" maxlength="5" autocomplete="off" spellcheck="false" /><p class="caption" style="margin-top:5px">Tempo extra deste serviço. Ex.: 02:00 = 2 horas. Conta separadamente das horas de condução e das horas noturnas, no mês da data do serviço.</p></div><div class="field"><label for="fBreakMinutes">Pausas (minutos) — opcional</label><input id="fBreakMinutes" type="number" min="0" max="1200" step="1" inputmode="numeric" /><p class="caption" style="margin-top:5px">O intervalo após pausas só é calculado quando as introduzes. Não equivale automaticamente a horas remuneradas.</p></div><div class="separator"></div><div class="field"><label for="fNote">Nota por extenso (podes corrigir livremente)</label><textarea id="fNote"></textarea></div><button type="button" class="link-button" id="regenerateNote" style="margin-top:9px">Gerar nota a partir dos campos <svg><use href="#i-arrow"/></svg></button>
 <div class="extra-note-section"><button type="button" class="btn btn-quiet btn-full extra-note-toggle" id="toggleExtraNotes" aria-expanded="false" aria-controls="extraNotesPanel"><svg><use href="#i-plus"/></svg><span id="extraNotesButtonLabel">Adicionar notas adicionais</span><span aria-hidden="true" id="extraNotesChevron">＋</span></button>
 <div id="extraNotesPanel" class="extra-note-panel hidden"><div class="field"><label for="fExtraNotes">Notas adicionais deste dia (opcional)</label><textarea id="fExtraNotes" rows="4" maxlength="8000"></textarea><p class="caption" style="margin-top:7px">Apontamentos pessoais sobre o serviço. Ficam separados da nota gerada e podem ser editados mais tarde.</p></div></div></div>
-<p id="serviceLockWarning" class="past-readonly hidden" role="status">O prazo de edição terminou às 23h59 do dia seguinte à data do serviço.</p><div class="sheet-actions"><button type="button" class="btn btn-quiet" id="cancelModal">Cancelar</button><button type="submit" class="btn btn-primary" id="saveServiceButton"><svg><use href="#i-check"/></svg> Guardar serviço</button></div><p class="tiny-warning">Confirma sempre os horários e os locais. A leitura pode trocar horários ou locais; confirma cada campo.</p></form></section></div>
+<div class="sheet-actions"><button type="button" class="btn btn-quiet" id="cancelModal">Cancelar</button><button type="submit" class="btn btn-primary" id="saveServiceButton"><svg><use href="#i-check"/></svg> Guardar serviço</button></div><p class="tiny-warning">Confirma sempre os horários e os locais. A leitura pode trocar horários ou locais; confirma cada campo.</p></form></section></div>
 <dialog id="groupOffConfirm" class="group-off-dialog" aria-labelledby="groupOffConfirmTitle" aria-describedby="groupOffConfirmText">
   <h2 id="groupOffConfirmTitle">Confirmar folgas de 2027</h2>
   <p id="groupOffConfirmText">As folgas de 2027 serão preenchidas automaticamente de acordo com o grupo selecionado. Verifica se os dias ficaram corretamente assinalados no calendário. Podes alterar manualmente os dias de folga sempre que precisares.</p>
@@ -756,26 +756,12 @@ function keyOf(y,m,d){return `${y}-${pad(m+1)}-${pad(d)}`}
 function dateKey(d){return keyOf(d.getFullYear(),d.getMonth(),d.getDate())}
 function validDate(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;let [y,m,d]=s.split('-').map(Number);let dt=new Date(y,m-1,d);return dt.getFullYear()===y&&dt.getMonth()===m-1&&dt.getDate()===d}
 function dateObj(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
-// O dia fecha à meia-noite local do telemóvel. Usamos o relógio atual em cada ação.
-function isPastServiceDate(d){return validDate(d)&&d<dateKey(new Date())}
-// Uma data de serviço fica encerrada à meia-noite do segundo dia seguinte.
-// No próprio dia e no dia seguinte, um serviço existente ainda pode ser corrigido.
-function serviceEditDeadlinePassed(d){
- if(!validDate(d))return true;
- const closing=new Date(dateObj(d));closing.setDate(closing.getDate()+2);
- return Date.now()>=closing.getTime();
-}
-function protectedService(d){return serviceEditDeadlinePassed(d)&&records[d]?.kind==='service'}
-function warnPastService(){notify('O prazo de edição terminou: podes corrigir serviços até às 23h59 do dia seguinte.','error')}
 function syncServiceSaveAccess(){
   if(!isModalOpen)return;
-  const target=$('fDate').value;
-  const locked=(isPastServiceDate(target)&&!(editingOriginalDate===target&&records[target]?.kind==='service'&&!serviceEditDeadlinePassed(target)))||Boolean(editingOriginalDate&&serviceEditDeadlinePassed(editingOriginalDate));
-  $('saveServiceButton').disabled=locked;
-  $('serviceLockWarning').classList.toggle('hidden',!locked);
+  $('saveServiceButton').disabled=false;
 }
 function syncCalendarAddAccess(){
-  $('fabAdd').classList.toggle('hidden',currentView!=='calendar'||isPastServiceDate(selected));
+  $('fabAdd').classList.toggle('hidden',currentView!=='calendar');
 }
 function prettyDate(s,opts={weekday:'long',day:'numeric',month:'long',year:'numeric'}){return dateObj(s).toLocaleDateString('pt-PT',opts)}
 function cap(s){return s.charAt(0).toLocaleUpperCase('pt-PT')+s.slice(1)}
@@ -1152,12 +1138,6 @@ window.addEventListener('storage',e=>{if(e.key===LAST_BACKUP||e.key==='minha-esc
 window.addEventListener('focus',()=>{refreshCalendarDay();refreshExternalState()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshCalendarDay();refreshExternalState()}});
 function persist(next,allowBackupRestore=false,isUndo=false){
-  if(!allowBackupRestore){
-    // Proteção em todas as vias normais de gravação, incluindo a troca de férias/folga.
-    const oldLocked=Object.entries(records).some(([d,r])=>r.kind==='service'&&serviceEditDeadlinePassed(d)&&JSON.stringify(next[d])!==JSON.stringify(r));
-    const incomingLocked=Object.entries(next).some(([d,r])=>r.kind==='service'&&isPastServiceDate(d)&&records[d]?.kind!=='service');
-    if(oldLocked||incomingLocked){warnPastService();return false}
-  }
   try{
     const before=JSON.stringify(records),payload=JSON.stringify(next),validated=parseSavedState(payload);
     const old=localStorage.getItem(STORE);
@@ -1185,8 +1165,8 @@ function persist(next,allowBackupRestore=false,isUndo=false){
     return false;
   }
 }
-function storeRecord(d,record){if(protectedService(d)||(record.kind==='service'&&isPastServiceDate(d)&&records[d]?.kind!=='service')){warnPastService();return false}let copy={...records};copy[d]=record;return persist(copy)}
-function deleteRecord(d){if(protectedService(d)){warnPastService();return false}let copy={...records};delete copy[d];return persist(copy)}
+function storeRecord(d,record){let copy={...records};copy[d]=record;return persist(copy)}
+function deleteRecord(d){let copy={...records};delete copy[d];return persist(copy)}
 function notify(msg,kind='success'){const n=$('toast');n.textContent=msg;n.className='toast'+(kind==='error'?' error':'');clearTimeout(toastTimer);toastTimer=setTimeout(()=>n.classList.add('hidden'),4600)}
 function goView(view){closeDaySheet();currentView=view;document.querySelectorAll('.view').forEach(el=>el.classList.toggle('active',el.id==='view-'+view));document.querySelectorAll('[data-view]').forEach(btn=>{let active=btn.dataset.view===view;btn.classList.toggle('current',active);if(active)btn.setAttribute('aria-current','page');else btn.removeAttribute('aria-current')});syncCalendarAddAccess();if(view==='history')renderHistory();if(view==='stats')renderStats();if(view==='vacations')renderVacations();if(view==='settings')renderBackupDate();window.scrollTo({top:0,behavior:'instant'})}
 function monthData(y,m){
@@ -1674,18 +1654,13 @@ function closeDaySheet(){const sheet=$('daySheet');if(!sheet||sheet.classList.co
 })();
 
 function renderSelected(){let p=$('dayPanel'),r=records[selected];renderQuick();syncCalendarAddAccess();p.replaceChildren();let header=document.createElement('div');header.className='day-panel-top';let date=document.createElement('div');date.className='date-display';date.textContent=cap(prettyDate(selected));let tag=document.createElement('span');tag.className='tag'+(r?' '+r.kind:'');tag.textContent=!r?'Sem registo':r.kind==='off'?'Folga':r.kind==='vacation'?'Férias':isWorkedOff(r)?'Folga trabalhada · FT':'Serviço';if(isWorkedOff(r))tag.classList.add('worked-off');header.append(date,tag);p.append(header);
-if(protectedService(selected)){
-  const info=document.createElement('div');info.className='past-readonly';
-  const heading=document.createElement('strong');heading.textContent='Serviço encerrado · apenas consulta';
-  info.append(heading,document.createTextNode('O prazo de edição deste serviço terminou às 23h59 do dia seguinte.'));
-  p.append(info);
-}
-if(!r){let empty=document.createElement('div');empty.className='empty-day';empty.innerHTML=`<div class="empty-icon">${icon('note')}</div><p>Este dia ainda não tem nenhum serviço registado.</p>`;p.append(empty);let row=document.createElement('div');row.className='cta-row';let a=makeButton('Adicionar serviço','btn btn-primary','plus',()=>openModal(selected));let b=makeButton('Marcar folga','btn btn-quiet','sun',()=>markOff(selected));let c=makeButton('Marcar férias','btn btn-vacation','calendar',()=>markVacationDay(selected));row.classList.add('day-cta-three');if(!isPastServiceDate(selected))row.append(a);
+
+if(!r){let empty=document.createElement('div');empty.className='empty-day';empty.innerHTML=`<div class="empty-icon">${icon('note')}</div><p>Este dia ainda não tem nenhum serviço registado.</p>`;p.append(empty);let row=document.createElement('div');row.className='cta-row';let a=makeButton('Adicionar serviço','btn btn-primary','plus',()=>openModal(selected));let b=makeButton('Marcar folga','btn btn-quiet','sun',()=>markOff(selected));let c=makeButton('Marcar férias','btn btn-vacation','calendar',()=>markVacationDay(selected));row.classList.add('day-cta-three');row.append(a);
 row.append(b,c);p.append(row);return}
 if(r.kind==='off'){let empty=document.createElement('div');empty.className='empty-day';empty.innerHTML=`<div class="empty-icon">${icon('sun')}</div><p>Dia de folga. Não é necessário escrever uma nota.</p>`;p.append(empty);let row=document.createElement('div');row.className='cta-row';row.append(makeButton('Retirar folga','btn btn-quiet','close',()=>removeDay(selected)),makeButton('Marcar férias','btn btn-vacation','calendar',()=>markVacationDay(selected)));
-if(!isPastServiceDate(selected))row.append(makeButton('Registar folga trabalhada','btn btn-worked-off','briefcase',()=>openModal(selected,true)));row.classList.add('day-cta-three');p.append(row);return}
+row.append(makeButton('Registar folga trabalhada','btn btn-worked-off','briefcase',()=>openModal(selected,true)));row.classList.add('day-cta-three');p.append(row);return}
 if(r.kind==='vacation'){const box=document.createElement('div');box.className='empty-day';box.innerHTML=`<div class="empty-icon vacation-icon">${icon('calendar')}</div><p>Dia assinalado como férias. Conta para o ano correspondente.</p>`;p.append(box);const row=document.createElement('div');row.className='cta-row';row.append(makeButton('Retirar férias','btn btn-quiet','close',()=>removeDay(selected)));
-if(!isPastServiceDate(selected))row.append(makeButton('Registar serviço','btn btn-primary','plus',()=>{if(confirm('Substituir estas férias por um serviço?'))openModal(selected)}));p.append(row);return}
+row.append(makeButton('Registar serviço','btn btn-primary','plus',()=>{if(confirm('Substituir estas férias por um serviço?'))openModal(selected)}));p.append(row);return}
 let div=document.createElement('div');div.className='day-service';
 const title=document.createElement('div');title.className='service-main';
 const service=document.createElement('div');service.className='service-code';service.textContent=[r.service?`Altura ${r.service}`:'',r.vehicle?`Serviço ${r.vehicle}`:''].filter(Boolean).join(' · ')||'Serviço registado';
@@ -1714,13 +1689,13 @@ const noteTitle=document.createElement('h3');noteTitle.className='note-title';no
 const note=document.createElement('p');note.className='note-preview detail-note';note.textContent=r.note||makeNote(r,selected);div.append(note);if(r.extraNotes){const extra=document.createElement('section');extra.className='additional-note-card';const heading=document.createElement('h4');heading.textContent='NOTAS ADICIONAIS';const content=document.createElement('p');content.textContent=r.extraNotes;extra.append(heading,content);div.append(extra)}p.append(div);
 if(chapaKey(r.service)){const section=document.createElement('section');section.className='chapa-card';const title=document.createElement('h3');title.textContent='Chapa horária · Altura '+chapaKey(r.service);const preview=document.createElement('div');preview.className='chapa-preview';section.append(title,preview);p.append(section);chapaDetail(preview,chapaKey(r.service))}
 const row=document.createElement('div');row.className='cta-row';
-if(!protectedService(selected)){
+{
   const edit=makeButton('Editar serviço','btn btn-quiet','edit',()=>openModal(selected));edit.style.flex=1;row.append(edit);
 }
 row.append(makeButton('Copiar nota','btn btn-quiet','note',()=>copyNote(r.note||makeNote(r,selected))));
 const share=makeButton('Partilhar serviço','btn btn-primary','share',()=>shareService(selected,r));
 share.style.flex='1';row.append(share);row.classList.add('share-service-row');p.append(row);
-if(!protectedService(selected)){
+{
   if(isWorkedOff(r)){const back=document.createElement('div');back.className='cta-row';const revert=makeButton('Voltar a folga','btn btn-quiet','sun',()=>markOff(selected));revert.style.width='100%';back.append(revert);p.append(back)}
   const delRow=document.createElement('div');delRow.className='cta-row';
   const remove=makeButton('Apagar registo','btn btn-danger','trash',()=>removeDay(selected));remove.style.width='100%';delRow.append(remove);p.append(delRow);
@@ -1821,8 +1796,8 @@ async function copyNote(value){
  }catch{notify('Não foi possível copiar automaticamente. Seleciona o texto da nota.','error')}
 }
 function makeButton(label,cls,ico,fn){let b=document.createElement('button');b.type='button';b.className=cls;b.innerHTML=icon(ico);b.append(document.createTextNode(label));b.onclick=fn;return b}
-function markOff(d){if(protectedService(d)){warnPastService();return}if(records[d]&&records[d].kind!=='off'&&!confirm('Substituir o registo existente por uma folga?'))return;if(storeRecord(d,{kind:'off'})){refreshAllViews();notify('Folga assinalada.')}}
-function removeDay(d){if(!records[d])return;if(protectedService(d)){warnPastService();return}if(!confirm(`Apagar o registo de ${prettyDate(d)}? Podes desfazer esta eliminação durante esta sessão, dentro do prazo de edição.`))return;if(deleteRecord(d)){refreshAllViews();notify('Registo removido.')}}
+function markOff(d){if(records[d]&&records[d].kind!=='off'&&!confirm('Substituir o registo existente por uma folga?'))return;if(storeRecord(d,{kind:'off'})){refreshAllViews();notify('Folga assinalada.')}}
+function removeDay(d){if(!records[d])return;if(!confirm(`Apagar o registo de ${prettyDate(d)}? Podes desfazer esta eliminação durante esta sessão.`))return;if(deleteRecord(d)){refreshAllViews();notify('Registo removido.')}}
 function locationText(value){let place=safeStr(value,180).replace(/\bSto\.\s*Amaro\b/i,'Santo Amaro').replace(/\(Est\.\)/gi,'(Estação)');let prep=/^(Estrela|Pontinha|Ajuda|Graça|Mouraria|Alameda)\b/i.test(place)?'na ': /^(Cais|Campo|Rossio|Martim|Santo|São|Alto)\b/i.test(place)?'em ': 'em ';return prep+place}
 function makeNote(r,d=$('fDate').value){
 let parts=[];if(isWorkedOff(r))parts.push('Folga trabalhada (FT).');let introduction=validDate(d)?`No dia ${prettyDate(d,{day:'numeric',month:'long',year:'numeric'})}, `:'';
@@ -1862,7 +1837,7 @@ $('toggleExtraNotes').addEventListener('click',()=>{
 $('fExtraNotes').addEventListener('input',()=>{formDirty=true;if($('extraNotesPanel').classList.contains('hidden'))setExtraNotesExpanded(false)});
 function hasData(r){return !!(r.service||r.vehicle||r.start||r.end||r.from||r.to||r.type||r.observations||r.breakMinutes!==null||r.overtimeMinutes>0||drivingMinutesFor(r)!==null||r.extraNotes)}
 let creatingWorkedOff=false;
-function openModal(date,asWorkedOff=false){if(protectedService(date)||(isPastServiceDate(date)&&records[date]?.kind!=='service')){warnPastService();return}scanEpoch++;closeDaySheet();ocrDidRun=false;pendingServiceScreenshot=null;reviewedService=null;$('ocrMessage').classList.remove('ocr-warning');let r=records[date],existing=r?.kind==='service'?r:null;isModalOpen=true;formDirty=false;noteEdited=!!existing;editingOriginalDate=existing?date:null;creatingWorkedOff=Boolean(existing?existing.workedOff:asWorkedOff&&r?.kind==='off');$('workedOffBanner').classList.toggle('hidden',!creatingWorkedOff);$('fDate').disabled=creatingWorkedOff;$('fDate').min=existing?date:dateKey(new Date());$('fDate').value=date;fillForm(existing||{});updateServiceCardinalForm();updateChapaForm();$('modalTitle').textContent=existing?'Editar serviço':'Adicionar serviço';$('captureInput').value='';$('scanButton').disabled=false;$('uploadLabel').textContent='Carregar imagem do serviço';$('ocrMessage').textContent='Requer internet na primeira leitura.';$('modal').classList.remove('hidden');document.body.style.overflow='hidden';$('modal').querySelector('.sheet').focus();syncServiceSaveAccess()}
+function openModal(date,asWorkedOff=false){scanEpoch++;closeDaySheet();ocrDidRun=false;pendingServiceScreenshot=null;reviewedService=null;$('ocrMessage').classList.remove('ocr-warning');let r=records[date],existing=r?.kind==='service'?r:null;isModalOpen=true;formDirty=false;noteEdited=!!existing;editingOriginalDate=existing?date:null;creatingWorkedOff=Boolean(existing?existing.workedOff:asWorkedOff&&r?.kind==='off');$('workedOffBanner').classList.toggle('hidden',!creatingWorkedOff);$('fDate').disabled=creatingWorkedOff;$('fDate').removeAttribute('min');$('fDate').value=date;fillForm(existing||{});updateServiceCardinalForm();updateChapaForm();$('modalTitle').textContent=existing?'Editar serviço':'Adicionar serviço';$('captureInput').value='';$('scanButton').disabled=false;$('uploadLabel').textContent='Carregar imagem do serviço';$('ocrMessage').textContent='Requer internet na primeira leitura.';$('modal').classList.remove('hidden');document.body.style.overflow='hidden';$('modal').querySelector('.sheet').focus();syncServiceSaveAccess()}
 function closeModal(force=false){if(!isModalOpen)return;if(!force&&formDirty&&!confirm('Descartar alterações deste serviço?'))return;scanEpoch++;chapaFormRequest++;pendingServiceScreenshot=null;$('serviceReview').close();reviewedService=null;isModalOpen=false;formDirty=false;noteEdited=false;editingOriginalDate=null;creatingWorkedOff=false;$('fDate').disabled=false;$('modal').classList.add('hidden');document.body.style.overflow='';if(externalChangePending)refreshExternalState()}
 function regen(force=false){updateDrivingPreview();if(noteEdited&&!force)return;let r=formObject();$('fNote').value=makeNote(r);updateDrivingPreview();formDirty=true;if(force)noteEdited=false}
 inputs.forEach(id=>$(id).addEventListener('input',()=>{formDirty=true;regen();if(id==='fVehicle')updateServiceCardinalForm()}));
@@ -1873,7 +1848,6 @@ $('fOvertime').addEventListener('blur',()=>{const n=parseOvertime($('fOvertime')
 }));$('fDate').addEventListener('change',()=>{formDirty=true;regen();syncServiceSaveAccess()});$('fNote').addEventListener('input',()=>{formDirty=true;noteEdited=true});$('regenerateNote').onclick=()=>regen(true);
 $('serviceForm').onsubmit=e=>{
  e.preventDefault();const d=$('fDate').value;
- if((isPastServiceDate(d)&&!(editingOriginalDate===d&&records[d]?.kind==='service'&&!serviceEditDeadlinePassed(d)))||Boolean(editingOriginalDate&&serviceEditDeadlinePassed(editingOriginalDate))){warnPastService();syncServiceSaveAccess();return}
  if(!validDate(d)){notify('Seleciona uma data válida.','error');return}
  const r=formObject();
  if(r.start&&!timeValid(r.start)){notify('Hora de entrada inválida. Usa HH:MM (00:00 a 29:59).','error');$('fStart').focus();return}
@@ -2322,7 +2296,6 @@ async function scan(){
       if(useImageDate){
         $('fDate').value=extracted.date;
         syncServiceSaveAccess();
-        if(isPastServiceDate(extracted.date))warnPastService();
       }
     }
     for(const [field,value] of Object.entries({fService:extracted.service,fVehicle:extracted.vehicle,fStart:extracted.start,fEnd:extracted.end,fFrom:extracted.from,fTo:extracted.to,fType:extracted.type,fObservations:extracted.observations})){
@@ -2388,7 +2361,6 @@ function refreshAllViews(){renderCalendar();renderHistory();renderStats();render
 function markVacationDay(date){
   if(!validDate(date))return;
   const prev=records[date];
-  if(protectedService(date)){warnPastService();return}
   if(prev?.kind==='vacation'){notify('Este dia já está assinalado como férias.');return}
   if(prev&&!confirm('Já existe '+(prev.kind==='off'?'uma folga':'um serviço')+' em '+prettyDate(date)+'.\n\nSubstituir por férias?'))return;
   if(storeRecord(date,{kind:'vacation'})){refreshAllViews();notify('Dia de férias assinalado.')}
@@ -2401,8 +2373,6 @@ function addVacationRange(){
   if(count>366){notify('Marca períodos até 366 dias de cada vez.','error');return}
   const dates=[];
   for(let i=0;i<count;i++){const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i);dates.push(dateKey(d))}
-  const locked=dates.filter(protectedService);
-  if(locked.length){notify(`O período inclui ${locked.length} serviço(s) passado(s) bloqueado(s). Marca apenas datas sem esses serviços.`, 'error');return}
   const conflicts=dates.filter(d=>records[d]&&records[d].kind!=='vacation');
   const newDays=dates.filter(d=>records[d]?.kind!=='vacation');
   if(!newDays.length){notify('Todos os dias deste período já estão marcados como férias.');return}
@@ -2491,7 +2461,7 @@ $('vacationFrom').value=dateKey(today);$('vacationTo').value=dateKey(today);init
 <script>
 (()=>{
   'use strict';
-  const APP_VERSION='1.5.69';
+  const APP_VERSION='1.5.70';
   const SEEN_KEY='escala:last-announced-version';
   const banner=document.getElementById('escalaUpdate');
   const title=document.getElementById('escalaUpdateTitle');
