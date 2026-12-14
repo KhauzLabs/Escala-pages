@@ -1,7 +1,9 @@
 {
-  "version": "1.5.70",
+  "version": "1.5.71",
   "date": "2026-12-14",
   "changes": [
-    "Adicionar, editar e apagar serviços sem limite temporal, incluindo datas passadas."
+    "Novo botão «Carregar serviço de outro dia» no formulário, com lista dos serviços registados no mês e respetivas Alturas.",
+    "Ao escolher um dia são copiados os campos do serviço, mantendo a data de destino e regenerando a nota para esse dia.",
+    "A cópia não duplica fotografias, não altera os registos existentes e mantém a classificação de folga trabalhada do destino."
   ]
 }
