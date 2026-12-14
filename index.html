@@ -578,6 +578,16 @@ html[data-theme="dark"] .date-cell.service.worked-off .cell-service{color:#ffd7a
 #daySheet .sheet-drag-region .sheet-header{margin-bottom:19px}
 #daySheet .sheet-drag-region:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:9px}
 #daySheet .day-sheet-dragging{animation:none}
+.copy-service-action{margin:0 0 15px}
+.copy-service-action .caption{margin-top:7px;line-height:1.5}
+.copy-service-dialog{max-width:460px}
+.copy-service-days{display:flex;flex-direction:column;gap:8px;max-height:48dvh;overflow-y:auto;margin:14px 0}
+.copy-service-option{width:100%;text-align:left;background:var(--surface2);color:var(--text);border:1px solid var(--stroke);border-radius:11px;padding:12px 13px;display:flex;flex-direction:column;gap:4px;cursor:pointer}
+.copy-service-option:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.copy-service-date{font-size:12px;color:var(--muted)}
+.copy-service-option strong{font-size:15px}
+.copy-service-option small{font-size:12px;color:var(--muted)}
+.copy-service-empty{font-size:13px;color:var(--muted);padding:12px}
 .share-service-row{display:flex;flex-wrap:wrap;gap:10px}
 .share-service-row .btn{min-width:145px;justify-content:center}
 .received-service-dialog{max-width:460px}
@@ -689,7 +699,8 @@ html[data-theme="dark"] #dayQuick .quick-main .quick-more{color:#a8d5ff}
 <div id="daySheet" class="overlay day-drawer hidden" role="presentation"><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="daySheetTitle" tabindex="-1"><div class="sheet-drag-region" id="daySheetDrag" aria-label="Desliza para baixo para fechar os detalhes" tabindex="0"><div class="sheet-handle"></div><div class="sheet-header"><div><p class="eyebrow">REGISTO DIÁRIO</p><h2 id="daySheetTitle">Detalhes do dia</h2></div></div></div><section class="surface day-panel" id="dayPanel" aria-live="polite"></section></section></div>
 <div id="modal" class="overlay hidden" role="presentation"><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1"><div class="sheet-handle"></div><div class="sheet-header"><div><p class="eyebrow">REGISTAR SERVIÇO</p><h2 id="modalTitle">Adicionar serviço</h2></div><button class="icon-button" id="closeModal" aria-label="Fechar"><svg><use href="#i-close"/></svg></button></div>
 <form id="serviceForm"><div id="workedOffBanner" class="ft-form-banner hidden">FT · Folga trabalhada — preenche os dados do serviço.</div><label class="upload-area"><svg><use href="#i-upload"/></svg><span><strong id="uploadLabel">Carregar imagem do serviço</strong><span>A imagem é lida, mas não é guardada.</span></span><input type="file" id="captureInput" accept="image/*" aria-label="Captura da Tripulantes" /></label><div class="ocr-row"><button type="button" class="btn btn-quiet" id="scanButton">Ler imagem</button><p class="ocr-message" id="ocrMessage" role="status">Requer internet na primeira leitura.</p></div>
-<div class="field"><label for="fDate">Data do serviço</label><input id="fDate" name="date" type="date" required /></div><p class="field-group-title"><svg><use href="#i-briefcase"/></svg> Identificação</p><div class="two-cols"><div class="field"><label for="fService">Altura</label><input id="fService" autocomplete="off" /></div><div class="field"><label for="fVehicle">Serviço</label><input id="fVehicle" autocomplete="off" /></div></div>
+<div class="field"><label for="fDate">Data do serviço</label><input id="fDate" name="date" type="date" required /></div>
+<div class="copy-service-action"><button type="button" class="btn btn-quiet btn-full" id="loadPreviousService">Carregar serviço de outro dia</button><p class="caption">Copia os dados de um serviço registado neste mês, sem alterar a data escolhida.</p></div><p class="field-group-title"><svg><use href="#i-briefcase"/></svg> Identificação</p><div class="two-cols"><div class="field"><label for="fService">Altura</label><input id="fService" autocomplete="off" /></div><div class="field"><label for="fVehicle">Serviço</label><input id="fVehicle" autocomplete="off" /></div></div>
 <div id="serviceCardinalFormInfo" class="service-cardinal-info hidden" role="status" aria-live="polite"></div>
 <section class="chapa-card" id="chapaForm"><h3>Chapa horária da Altura</h3><p class="caption">A fotografia é guardada uma vez por Altura e aparece automaticamente noutros serviços com a mesma Altura.</p><div id="chapaFormPreview" class="chapa-preview" role="status">Indica a Altura para consultar ou associar uma chapa.</div><div class="chapa-actions"><label class="btn btn-quiet chapa-file-label" for="chapaFormFile">Anexar / substituir fotografia</label><input id="chapaFormFile" type="file" accept="image/*" /><button class="btn btn-quiet hidden" id="chapaFormRemove" type="button">Remover chapa</button></div></section>
 <p class="field-group-title"><svg><use href="#i-sun"/></svg> Horário e locais</p><div class="two-cols"><div class="field"><label for="fStart">Entrada</label><input id="fStart" type="text" inputmode="numeric" maxlength="5" autocomplete="off" spellcheck="false" aria-describedby="carrisClockHelp" /></div><div class="field"><label for="fEnd">Saída</label><input id="fEnd" type="text" inputmode="numeric" maxlength="5" autocomplete="off" spellcheck="false" aria-describedby="carrisClockHelp" /></div></div><p id="carrisClockHelp" class="caption" style="margin:6px 0 11px">Formato horário da Carris (HH:MM), incluindo horas superiores a 24:00.</p><div class="two-cols"><div class="field"><label for="fFrom">Local de entrada</label><input id="fFrom" autocomplete="off" /></div><div class="field"><label for="fTo">Local de saída</label><input id="fTo" autocomplete="off" /></div></div><div class="field"><label for="fType">Tipo de afetação</label><input id="fType" list="affectationOptions" autocomplete="off" /><datalist id="affectationOptions"><option value="Normal"></option><option value="Normal FO"></option></datalist><p class="caption" style="margin-top:5px">Normal FO = feriado obrigatório trabalhado. Também é reconhecido nas observações.</p></div><div class="field"><label for="fObservations">Observações do serviço</label><input id="fObservations" autocomplete="off" maxlength="240" /><p class="caption" style="margin-top:5px">Normal FO nas observações também conta como feriado obrigatório trabalhado (uma vez por dia).</p></div><div class="field driving-field"><label for="fDrivingDuration">Horas de condução do dia — cálculo automático</label><input id="fDrivingDuration" type="text" readonly aria-describedby="drivingHoursHelp"/><p class="caption" id="drivingHoursHelp" style="margin-top:5px">Calculado automaticamente pela diferença entre entrada e saída do serviço, incluindo horários 25:00 e 26:00. Não precisas de preencher este campo.</p></div><div class="field"><label for="fNightDuration">Horas noturnas (20h00–08h00) — automáticas</label><input id="fNightDuration" type="text" readonly/><p class="caption" style="margin-top:5px">Conta apenas o tempo de condução dentro do período noturno, mesmo quando o serviço começa antes das 20h00.</p></div>
@@ -716,6 +727,12 @@ html[data-theme="dark"] #dayQuick .quick-main .quick-more{color:#a8d5ff}
   <p class="caption">Consulta o serviço partilhado por um colega. Para voltares a vê-lo, abre novamente o link recebido.</p>
   <dl id="receivedServiceFields" class="received-service-fields"></dl>
   <div class="group-off-dialog-actions"><button type="button" class="btn btn-primary" id="receivedServiceClose">Fechar</button></div>
+</dialog>
+<dialog id="copyServiceDialog" class="group-off-dialog copy-service-dialog" aria-labelledby="copyServiceTitle">
+<h2 id="copyServiceTitle">Carregar serviço de outro dia</h2>
+<p id="copyServiceHelp" class="caption">Escolhe um serviço registado neste mês. Os campos do formulário serão preenchidos com os mesmos dados.</p>
+<div id="copyServiceDays" class="copy-service-days" role="list"></div>
+<div class="group-off-dialog-actions"><button type="button" class="btn btn-quiet" id="copyServiceCancel">Cancelar</button></div>
 </dialog>
 <dialog id="serviceReview" class="service-review" aria-labelledby="serviceReviewTitle" aria-describedby="serviceReviewHelp">
 <h2 id="serviceReviewTitle">Confirmar serviço lido</h2><p id="serviceReviewHelp" class="caption">Compara estes dados com a captura. Ainda não foram guardados.</p><dl id="serviceReviewFields"></dl><p id="serviceReviewWarnings" class="caption"></p>
@@ -1836,6 +1853,57 @@ $('toggleExtraNotes').addEventListener('click',()=>{
 });
 $('fExtraNotes').addEventListener('input',()=>{formDirty=true;if($('extraNotesPanel').classList.contains('hidden'))setExtraNotesExpanded(false)});
 function hasData(r){return !!(r.service||r.vehicle||r.start||r.end||r.from||r.to||r.type||r.observations||r.breakMinutes!==null||r.overtimeMinutes>0||drivingMinutesFor(r)!==null||r.extraNotes)}
+
+function availableServicesForCopy(target){
+ if(!validDate(target))return [];
+ const month=target.slice(0,7);
+ return Object.entries(records)
+  .filter(([date,record])=>date.startsWith(month)&&date!==target&&record?.kind==='service')
+  .sort(([a],[b])=>a.localeCompare(b));
+}
+function openCopyServiceDialog(){
+ const target=$('fDate').value;
+ if(!validDate(target)){notify('Seleciona uma data válida antes de carregar um serviço.','error');return}
+ const list=$('copyServiceDays');list.replaceChildren();
+ const matches=availableServicesForCopy(target);
+ $('copyServiceHelp').textContent='Serviços disponíveis em '+new Date(Number(target.slice(0,4)),Number(target.slice(5,7))-1,1).toLocaleDateString('pt-PT',{month:'long',year:'numeric'})+'. Seleciona o dia de origem; a data de destino ('+prettyDate(target,{day:'numeric',month:'long',year:'numeric'})+') será mantida.';
+ if(!matches.length){
+  const empty=document.createElement('p');empty.className='copy-service-empty';empty.textContent='Ainda não existem outros serviços registados neste mês.';list.append(empty);
+ }
+ for(const [date,record] of matches){
+  const button=document.createElement('button');button.type='button';button.className='copy-service-option';button.setAttribute('role','listitem');
+  const label=document.createElement('span');label.className='copy-service-date';label.textContent=cap(prettyDate(date,{weekday:'short',day:'numeric',month:'short'}));
+  const code=document.createElement('strong');code.textContent='Altura '+(record.service||'não indicada');
+  const detail=document.createElement('small');detail.textContent=[record.vehicle?'Serviço '+record.vehicle:'',record.start&&record.end?record.start+'–'+record.end:''].filter(Boolean).join(' · ');
+  button.append(label,code,detail);
+  button.onclick=()=>copyServiceFromDate(date);
+  list.append(button);
+ }
+ $('copyServiceDialog').showModal();
+}
+function copyServiceFromDate(date){
+ const target=$('fDate').value,source=records[date];
+ if(!validDate(target)||!source||source.kind!=='service'||date===target||date.slice(0,7)!==target.slice(0,7)){
+  notify('O serviço de origem deixou de estar disponível neste mês.','error');return;
+ }
+ // O tipo FT pertence ao dia de destino; não transportar a classificação de uma folga trabalhada.
+ const copied={...source,workedOff:creatingWorkedOff,note:'',extraNotes:source.extraNotes||''};
+ fillForm(copied);
+ $('fDate').value=target;
+ $('fNote').value=makeNote({...copied,kind:'service'},target);
+ noteEdited=false;formDirty=true;
+ ocrDidRun=false;reviewedService=null;pendingServiceScreenshot=null;
+ $('captureInput').value='';
+ $('uploadLabel').textContent='Carregar imagem do serviço';
+ $('ocrMessage').classList.remove('ocr-warning');
+ $('ocrMessage').textContent='Dados copiados de '+prettyDate(date,{day:'numeric',month:'long',year:'numeric'})+'. Confirma tudo antes de guardar.';
+ updateServiceCardinalForm();updateChapaForm();updateDrivingPreview();
+ $('copyServiceDialog').close();
+ notify('Serviço da Altura '+(source.service||'não indicada')+' carregado. Confirma os dados.');
+}
+$('loadPreviousService').onclick=openCopyServiceDialog;
+$('copyServiceCancel').onclick=()=>$('copyServiceDialog').close();
+
 let creatingWorkedOff=false;
 function openModal(date,asWorkedOff=false){scanEpoch++;closeDaySheet();ocrDidRun=false;pendingServiceScreenshot=null;reviewedService=null;$('ocrMessage').classList.remove('ocr-warning');let r=records[date],existing=r?.kind==='service'?r:null;isModalOpen=true;formDirty=false;noteEdited=!!existing;editingOriginalDate=existing?date:null;creatingWorkedOff=Boolean(existing?existing.workedOff:asWorkedOff&&r?.kind==='off');$('workedOffBanner').classList.toggle('hidden',!creatingWorkedOff);$('fDate').disabled=creatingWorkedOff;$('fDate').removeAttribute('min');$('fDate').value=date;fillForm(existing||{});updateServiceCardinalForm();updateChapaForm();$('modalTitle').textContent=existing?'Editar serviço':'Adicionar serviço';$('captureInput').value='';$('scanButton').disabled=false;$('uploadLabel').textContent='Carregar imagem do serviço';$('ocrMessage').textContent='Requer internet na primeira leitura.';$('modal').classList.remove('hidden');document.body.style.overflow='hidden';$('modal').querySelector('.sheet').focus();syncServiceSaveAccess()}
 function closeModal(force=false){if(!isModalOpen)return;if(!force&&formDirty&&!confirm('Descartar alterações deste serviço?'))return;scanEpoch++;chapaFormRequest++;pendingServiceScreenshot=null;$('serviceReview').close();reviewedService=null;isModalOpen=false;formDirty=false;noteEdited=false;editingOriginalDate=null;creatingWorkedOff=false;$('fDate').disabled=false;$('modal').classList.add('hidden');document.body.style.overflow='';if(externalChangePending)refreshExternalState()}
@@ -2461,7 +2529,7 @@ $('vacationFrom').value=dateKey(today);$('vacationTo').value=dateKey(today);init
 <script>
 (()=>{
   'use strict';
-  const APP_VERSION='1.5.70';
+  const APP_VERSION='1.5.71';
   const SEEN_KEY='escala:last-announced-version';
   const banner=document.getElementById('escalaUpdate');
   const title=document.getElementById('escalaUpdateTitle');
