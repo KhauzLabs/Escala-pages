@@ -1,8 +1,7 @@
 {
-  "version": "1.5.69",
-  "date": "2026-12-03",
+  "version": "1.5.70",
+  "date": "2026-12-14",
   "changes": [
-    "Toca em qualquer parte do cartão do dia para abrir os detalhes.",
-    "O dia de hoje tem um círculo no número e o dia selecionado tem um contorno azul."
+    "Adicionar, editar e apagar serviços sem limite temporal, incluindo datas passadas."
   ]
 }
